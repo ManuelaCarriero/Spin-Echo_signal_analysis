@@ -398,9 +398,13 @@ median_MD_map=nanmedian(all_MD_maps,4);
 
 figure, 
 imagesc(rot90(median_MD_map(:,:,round(dim(3)/2))))
-title('Mean Diffusivity')
+title('Mean Diffusivity, MD (mm^2/s)','FontWeight','bold','FontSize',19)
 colormap(gray)
 clim([0,0.0009])
+axis off
+cb = colorbar(); 
+cb.FontSize = 14;
+cb.FontWeight="bold";
 
 figure, 
 imagesc(rot90(median_MD_map_tissue_subjs(:,:,round(dim(3)/2))))
@@ -409,7 +413,7 @@ colormap(gray)
 clim([0,0.0009])
 
 
-
+hello=[];
 %% GE signal
 % 
 % all_petCO2_CVRBOLD_GE_maps=cat(4,V_petCO2_CVRBOLD_GE_maps{:});
@@ -535,6 +539,7 @@ median_BOLDGM_CVRBOLD_SE_map=nanmedian(all_BOLDGM_CVRBOLD_SE_maps,4);
 %% only BOLDGM regressor
 
 
+
 figure, 
 
 
@@ -551,7 +556,16 @@ title('Spin Echo')
 clim([0,0.004])
 
 
+
+
+
 sgtitle('CVR, regBOLDGM','FontWeight','bold')
+
+
+
+
+
+
 
 
 
@@ -591,6 +605,56 @@ sgtitle('CVR, regBOLDGM','FontWeight','bold')
 
 median_CVRratio_petCO2_map=median_petCO2_CVRBOLD_SE_map./median_petCO2_CVRBOLD_GE_map;
 median_CVRratio_BOLDGM_map=median_BOLDGM_CVRBOLD_SE_map./median_BOLDGM_CVRBOLD_GE_map;
+
+%%
+median_CVRratioGEoverSE_BOLDGM_map=median_BOLDGM_CVRBOLD_GE_map./median_BOLDGM_CVRBOLD_SE_map;
+
+%% all maps
+
+figure, 
+
+
+ax1=subplot(2,2,1);
+imagesc(rot90(median_BOLDGM_CVRBOLD_SE_map(:,:,round(dim(3)/2))))
+subtitle('SE-BOLD-CVR','FontWeight','bold','FontSize',12)
+colormap(ax1,parula)
+clim([0,0.004])
+axis off
+cb=colorbar();
+cb.FontSize = 12;
+cb.FontWeight="bold";
+
+ax2=subplot(2,2,2);
+imagesc(rot90(median_BOLDGM_CVRBOLD_GE_map(:,:,round(dim(3)/2))))
+subtitle('GE-BOLD-CVR','FontWeight','bold','FontSize',12)
+colormap(ax2,parula)
+clim([0,0.008])
+axis off
+cb=colorbar();
+cb.FontSize = 12;
+cb.FontWeight="bold";
+
+ax3=subplot(2,2,3);
+imagesc(rot90(median_CVRratioGEoverSE_BOLDGM_map(:,:,round(dim(3)/2))))
+subtitle('GE-BOLD-CVR/SE-BOLD-CVR','FontWeight','bold','FontSize',12)
+colormap(ax3,parula)
+clim([0,1.8])
+axis off 
+cb=colorbar();
+cb.FontSize = 12;
+cb.FontWeight="bold";
+
+ax4=subplot(2,2,4);
+imagesc(rot90(median_MD_map(:,:,round(dim(3)/2))))
+subtitle('Mean Diffusivity, MD (mm^2/s)','FontWeight','bold','FontSize',12)
+colormap(ax4,gray)
+clim([0,0.0009])
+axis off
+cb = colorbar(); 
+cb.FontSize = 12;
+cb.FontWeight="bold";
+
+disp('plotting')
 
 %% all regressors
 
@@ -1765,53 +1829,52 @@ save(strcat('data_',date))
 
 %% CVRBOLDGE/CVRBOLDSE
 
-[r_CVRratioGEOverSE_vs_MD,p_CVRratioGEOverSE_vs_MD]=corrcoef(median_CVRratio_GEoverSE_BOLDGM_tissue_subjs(:),median_MD_map_tissue_subjs(:),'rows','complete');
-
-corr_coef_str_CVRratioGEOverSE_vs_MD=num2str(round(r_CVRratioGEOverSE_vs_MD(2),3));
+% [r_CVRratioGEOverSE_vs_MD,p_CVRratioGEOverSE_vs_MD]=corrcoef(median_CVRratio_GEoverSE_BOLDGM_tissue_subjs(:),median_MD_map_tissue_subjs(:),'rows','complete');
+% 
+% corr_coef_str_CVRratioGEOverSE_vs_MD=num2str(round(r_CVRratioGEOverSE_vs_MD(2),3));
 
 y=median_CVRratio_GEoverSE_BOLDGM_tissue_subjs(:)';
 x=median_MD_map_tissue_subjs(:);
 
-% Fit a quadratic equation
-[pol,S] = polyfit(x, y, 1); %to plot the linear model I use this function
-% Evaluate the fitted polynomial
-% y_fit = polyval(pol, x);
-% Calculate the R-squared value
-% Rsquared = 1 - sum((y - y_fit).^2) / sum((y - nanmean(y)).^2);
-% Rsquared
+% % Fit a quadratic equation
+% [pol,S] = polyfit(x, y, 1); %to plot the linear model I use this function
+% % Evaluate the fitted polynomial
+% % y_fit = polyval(pol, x);
+% % Calculate the R-squared value
+% % Rsquared = 1 - sum((y - y_fit).^2) / sum((y - nanmean(y)).^2);
+% % Rsquared
 
-alpha = 0.05; % Significance level
-[y_fit,delta] = polyconf(pol,x,S,'alpha',alpha);
-
-[x_sorted,index] = sortrows(x');
-y_fit=y_fit';
-delta = delta';
-y_fit_sorted = y_fit(index);
-delta_sorted = delta(index);
+% alpha = 0.05; % Significance level
+% [y_fit,delta] = polyconf(pol,x,S,'alpha',alpha);
+% 
+% [x_sorted,index] = sortrows(x');
+% y_fit=y_fit';
+% delta = delta';
+% y_fit_sorted = y_fit(index);
+% delta_sorted = delta(index);
 
 
 figure,
 histogram2(median_MD_map_tissue_subjs(:), median_CVRratio_GEoverSE_BOLDGM_tissue_subjs(:),'DisplayStyle','tile','ShowEmptyBins','on')
 hold on
-plot(x_sorted,y_fit_sorted,'--','LineWidth',3,'Color',"#000000");
-set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',14);
-set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',14);
+% plot(x_sorted,y_fit_sorted,'--','LineWidth',3,'Color',"#000000");
+set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',15);
+set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',15);
 set(gca,'box','off')
-xlabel('MD','FontWeight','bold','FontSize',19)
-ylabel('CVR ratio','FontWeight','bold','FontSize',19)
-subtitle('reg BOLDGM')
-if p_MDvsCVRratioGEBOLDGM(1,2)<0.001
-    subtitle(strcat('r=',corr_coef_str_CVRratioGEOverSE_vs_MD,'***'),'FontWeight','bold','FontSize',19);
-elseif p_MDvsCVRratioGEBOLDGM(1,2)<0.01
-    subtitle(strcat('r=',corr_coef_str_CVRratioGEOverSE_vs_MD,'**'),'FontWeight','bold','FontSize',19);
-elseif p_MDvsCVRratioGEBOLDGM(1,2)<0.05
-    subtitle(strcat('r=',corr_coef_str_CVRratioGEOverSE_vs_MD,'*'),'FontWeight','bold','FontSize',19);
-else
-    subtitle(strcat('r=',corr_coef_str_CVRratioGEOverSE_vs_MD,''),'FontWeight','bold','FontSize',19);
-end
+xlabel('MD (mm^2/s)','FontWeight','bold','FontSize',18)
+ylabel('GE/SE-BOLD-CVR','FontWeight','bold','FontSize',18)
+% subtitle('reg BOLDGM')
+% if p_MDvsCVRratioGEBOLDGM(1,2)<0.001
+%     subtitle(strcat('r=',corr_coef_str_CVRratioGEOverSE_vs_MD,'***'),'FontWeight','bold','FontSize',19);
+% elseif p_MDvsCVRratioGEBOLDGM(1,2)<0.01
+%     subtitle(strcat('r=',corr_coef_str_CVRratioGEOverSE_vs_MD,'**'),'FontWeight','bold','FontSize',19);
+% elseif p_MDvsCVRratioGEBOLDGM(1,2)<0.05
+%     subtitle(strcat('r=',corr_coef_str_CVRratioGEOverSE_vs_MD,'*'),'FontWeight','bold','FontSize',19);
+% else
+%     subtitle(strcat('r=',corr_coef_str_CVRratioGEOverSE_vs_MD,''),'FontWeight','bold','FontSize',19);
+% end
 
-title(strcat(['CVR Ratio CVR\_BOLDGE/CVR\_BOLDSE vs MD, ti' ...
-    'ssue='],tissue),'FontWeight','bold','FontSize',19)
+title(strcat('GE/SE-BOLD-CVR vs MD'),'FontWeight','bold','FontSize',18);%, tissue=',tissue
 
 %%
 
@@ -1836,7 +1899,7 @@ PVE=zscore(PVE);
 tbl=table(x,y,PVE, 'VariableNames', ...
     {'MD','CVRratio','PVE'});%being tissue='GM', PVE is GM PVE
 %build your model
-mdl=fitlm(tbl,'CVRratio ~ MD ','RobustOpts','on')%+ PVE
+mdl=fitlm(tbl,'CVRratio ~ MD +PVE','RobustOpts','on')%+ PVE
 
 %%
 load("data_261021.mat")
@@ -2162,9 +2225,9 @@ for region = 1:length(regions)
             {'CVRratio', 'CVRBOLD_SE','CVRBOLD_GE','MD','PVE_tissue'});
 
     %build your model
-    mdl_cvrratiovsMD_zscored=fitlm(tbl,'CVRratio ~ MD + PVE_tissue','RobustOpts','on');
-    mdl_cvrBOLDSEvsMD_zscored=fitlm(tbl,'CVRBOLD_SE ~ MD + PVE_tissue','RobustOpts','on');
-    mdl_cvrBOLDGEvsMD_zscored=fitlm(tbl,'CVRBOLD_GE ~ MD + PVE_tissue','RobustOpts','on');
+    mdl_cvrratiovsMD_zscored=fitlm(tbl_zscored,'CVRratio ~ MD + PVE_tissue','RobustOpts','on');
+    mdl_cvrBOLDSEvsMD_zscored=fitlm(tbl_zscored,'CVRBOLD_SE ~ MD + PVE_tissue','RobustOpts','on');
+    mdl_cvrBOLDGEvsMD_zscored=fitlm(tbl_zscored,'CVRBOLD_GE ~ MD + PVE_tissue','RobustOpts','on');
 
 
     coeffs_mat_cvrratiovsMD_zscored=table2array(mdl_cvrratiovsMD_zscored.Coefficients);
@@ -2248,69 +2311,72 @@ end
 %% check CVRs and MD dependence on macrovascular density 
 
 figure,
+
 subplot(2,2,1)
-s=scatter(prob_venous_density_regional_tot,CVRratio_regional_vessatlas_medians_tot,150, "filled")
-s.MarkerFaceColor='b';
-s.MarkerEdgeColor='k';
-set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',14);
-set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',14);
-set(gca,'box','off')
-ylabel('CVR_{ratio}','FontWeight','bold','FontSize',19,'FontName','Calibri')
-xlabel('Venous Density (%)','FontWeight','bold','FontSize',19,'FontName','Calibri')
-[r,p] = corrcoef(prob_venous_density_regional_tot,CVRratio_regional_vessatlas_medians_tot);
-corr_coef_str = num2str(round(r(2),2));
-% title('CVR_{ratio} vs MD','FontSize',25)
-% text(8.7,55,txt,'FontWeight', 'Bold','FontSize',18);
-% ylim([-0.4,0.8])
-grid on
-
-subplot(2,2,2)
-s=scatter(prob_venous_density_regional_tot,MD_regional_vessatlas_medians_tot,150, "filled")
-s.MarkerFaceColor='b';
-s.MarkerEdgeColor='k';
-set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',14);
-set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',14);
-set(gca,'box','off')
-ylabel('MD(mm^2/s)','FontWeight','bold','FontSize',19,'FontName','Calibri')
-xlabel('Venous Density (%)','FontWeight','bold','FontSize',19,'FontName','Calibri')
-% [r,p] = corrcoef(prob_venous_density_regional_tot,CVRratio_regional_vessatlas_medians_tot);
-% corr_coef_str = num2str(round(r(2),2));
-% title('CVR_{ratio} vs MD','FontSize',25)
-% text(8.7,55,txt,'FontWeight', 'Bold','FontSize',18);
-% ylim([-0.4,0.8])
-grid on
-
-subplot(2,2,3)
-s=scatter(prob_venous_density_regional_tot,CVRBOLD_GE_regional_vessatlas_medians_tot,150, "filled")
-s.MarkerFaceColor='b';
-s.MarkerEdgeColor='k';
-set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',14);
-set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',14);
-set(gca,'box','off')
-ylabel('GE-BOLD-CVR','FontWeight','bold','FontSize',19,'FontName','Calibri')
-xlabel('Venous Density (%)','FontWeight','bold','FontSize',19,'FontName','Calibri')
-% [r,p] = corrcoef(prob_venous_density_regional_tot,CVRratio_regional_vessatlas_medians_tot);
-% corr_coef_str = num2str(round(r(2),2));
-% title('CVR_{ratio} vs MD','FontSize',25)
-% text(8.7,55,txt,'FontWeight', 'Bold','FontSize',18);
-% ylim([-0.4,0.8])
-grid on
-
-subplot(2,2,4)
-s=scatter(prob_venous_density_regional_tot,CVRBOLD_SE_regional_vessatlas_medians_tot,150, "filled")
+s=scatter(prob_venous_density_regional_tot,CVRBOLD_SE_regional_vessatlas_medians_tot,125, "filled")
 s.MarkerFaceColor='b';
 s.MarkerEdgeColor='k';
 set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',14);
 set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',14);
 set(gca,'box','off')
 ylabel('SE-BOLD-CVR','FontWeight','bold','FontSize',19,'FontName','Calibri')
-xlabel('Venous Density (%)','FontWeight','bold','FontSize',19,'FontName','Calibri')
+xlabel('Macrovascular Venous Density (%)','FontWeight','bold','FontSize',14,'FontName','Calibri')
 % [r,p] = corrcoef(prob_venous_density_regional_tot,CVRratio_regional_vessatlas_medians_tot);
 % corr_coef_str = num2str(round(r(2),2));
 % title('CVR_{ratio} vs MD','FontSize',25)
 % text(8.7,55,txt,'FontWeight', 'Bold','FontSize',18);
-% ylim([-0.4,0.8])
-sgtitle('Effects of Macrovascular Venous Density','FontWeight','bold','FontSize',25,'FontName','Calibri')
+ylim([1*10^-3,5.5*10^-3])
+grid on
+
+subplot(2,2,2)
+s=scatter(prob_venous_density_regional_tot,CVRBOLD_GE_regional_vessatlas_medians_tot,125, "filled")
+s.MarkerFaceColor='b';
+s.MarkerEdgeColor='k';
+set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',14);
+set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',14);
+set(gca,'box','off')
+ylabel('GE-BOLD-CVR','FontWeight','bold','FontSize',19,'FontName','Calibri')
+xlabel('Macrovascular Venous Density (%)','FontWeight','bold','FontSize',14,'FontName','Calibri')
+% [r,p] = corrcoef(prob_venous_density_regional_tot,CVRratio_regional_vessatlas_medians_tot);
+% corr_coef_str = num2str(round(r(2),2));
+% title('CVR_{ratio} vs MD','FontSize',25)
+% text(8.7,55,txt,'FontWeight', 'Bold','FontSize',18);
+ylim([2*10^-3,11*10^-3])
+grid on
+
+subplot(2,2,3)
+s=scatter(prob_venous_density_regional_tot,CVRratio_regional_vessatlas_medians_tot,125, "filled")
+s.MarkerFaceColor='b';
+s.MarkerEdgeColor='k';
+set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',14);
+set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',14);
+set(gca,'box','off')
+ylabel('GE/SE-BOLD-CVR','FontWeight','bold','FontSize',19,'FontName','Calibri')
+xlabel('Macrovascular Venous Density (%)','FontWeight','bold','FontSize',14,'FontName','Calibri')
+[r,p] = corrcoef(prob_venous_density_regional_tot,CVRratio_regional_vessatlas_medians_tot);
+corr_coef_str = num2str(round(r(2),2));
+% title('CVR_{ratio} vs MD','FontSize',25)
+% text(8.7,55,txt,'FontWeight', 'Bold','FontSize',18);
+ylim([0.5,3])
+grid on
+
+subplot(2,2,4)
+s=scatter(prob_venous_density_regional_tot,MD_regional_vessatlas_medians_tot,125, "filled")
+s.MarkerFaceColor='b';
+s.MarkerEdgeColor='k';
+set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',14);
+set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',14);
+set(gca,'box','off')
+ylabel('MD(mm^2/s)','FontWeight','bold','FontSize',19,'FontName','Calibri')
+xlabel('Macrovascular Venous Density (%)','FontWeight','bold','FontSize',14,'FontName','Calibri')
+% [r,p] = corrcoef(prob_venous_density_regional_tot,CVRratio_regional_vessatlas_medians_tot);
+% corr_coef_str = num2str(round(r(2),2));
+% title('CVR_{ratio} vs MD','FontSize',25)
+% text(8.7,55,txt,'FontWeight', 'Bold','FontSize',18);
+ylim([7*10^-4,9*10^-4])
+grid on
+
+sgtitle('Dependence of CVRs and MD on macrovascular venous density','FontWeight','bold','FontSize',20,'FontName','Calibri')
 grid on
 
 
@@ -2422,7 +2488,7 @@ figure; hold on
 
 for i = 1:3
     subplot(1,3,i); hold on
-    var = {'CVRratio','GE','SE'};
+    var = {'SE','GE','CVRratio'};
     var_name = var{i};
 
     if strcmp(var_name,'SE')
@@ -2444,28 +2510,70 @@ for i = 1:3
     % Scatter of individual points with horizontal jitter
     jit = 0.15;
     xj  = groups + jit*(rand(size(groups)) - 0.5)*2;
-    scatter(xj, data, 20, 'k', 'filled');
+    scatter(xj, data, 25, 'b', 'filled');
 
     % Linear regression of the values on the group position (1 and 2)
     p  = polyfit(groups, data, 1);             % p(1) = slope, p(2) = intercept
     xf = [1 2];
+
+
     plot(xf, polyval(p, xf), 'r-o', 'LineWidth', 2, 'MarkerFaceColor', 'r');
+
+%         % add significance 
+%      [~, pval, ci, stats] = ttest2(data(groups==1), data(groups==2), 'Vartype', 'unequal');
+%      disp(pval)
+% 
+     mdl  = fitlm(groups, data);
+     pval = mdl.Coefficients.pValue(2);
+     disp(pval)
+%     % ---------- NEW: start ----------
+%     % Significance label
+%     if pval < 0.001
+%         stars = '***';
+%     elseif pval < 0.01
+%         stars = '**';
+%     elseif pval < 0.05
+%         stars = '*';
+%     else
+%         stars = 'n.s.';
+%     end
+% 
+%     % Bracket above the data
+%     yl     = ylim;
+%     yrange = yl(2) - yl(1);
+%     ybar   = max(data) + 0.05*yrange;     % height of the bracket
+%     tick   = 0.02*yrange;                 % length of the end ticks
+% 
+%     plot([1 1 2 2], [ybar-tick ybar ybar ybar-tick], 'k-', 'LineWidth', 1.2);
+%     text(1.5, ybar + 0.01*yrange, stars, ...
+%         'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+%         'FontSize', 16, 'FontWeight', 'bold');
+% 
+%     % Enlarge the y-axis so the bracket is not cut
+%     ylim([yl(1), ybar + 0.12*yrange]);
+%     % ---------- NEW: end ----------
+
     set(get(gca, 'XAxis'), 'FontWeight', 'bold','FontSize',12);
     set(get(gca, 'YAxis'), 'FontWeight', 'bold','FontSize',12);
     set(gca,'box','off')
-    ylabel('Regression Coefficient (%s/mm^2)','FontWeight','bold','FontSize',12,'FontName','Calibri')
-    xlabel('Venous Density (%)','FontWeight','bold','FontSize',12,'FontName','Calibri')
+    ylabel('Regression Coefficient (s/mm^2)','FontWeight','bold','FontSize',15,'FontName','Calibri')
+%     xlabel('Venous Density (%)','FontWeight','bold','FontSize',12,'FontName','Calibri')
     if strcmp(var_name,'SE')
         title('SE-BOLD-CVR vs MD','FontWeight','bold','FontSize',18,'FontName','Calibri')
     elseif strcmp(var_name,'GE')
         title('GE-BOLD-CVR vs MD','FontWeight','bold','FontSize',18,'FontName','Calibri')
     elseif strcmp(var_name,'CVRratio')
-        title('CVRratio vs MD','FontWeight','bold','FontSize',18,'FontName','Calibri')
+        title('GE/SE-BOLD-CVR vs MD','FontWeight','bold','FontSize',18,'FontName','Calibri')
     end
     grid on
     box on
     hold off
 end
+% xlabel('Macrovascular Venous Density (%)','FontWeight','bold','FontSize',12,'FontName','Calibri')
+han = axes('Position', [0 0 1 1], 'Visible', 'off');
+xlabel(han, 'Macrovascular Venous Density (%)', 'FontWeight', 'bold', ...
+       'FontSize', 20, 'FontName', 'Calibri', 'Visible', 'on');
+set(han, 'Position', [0.12 0.07 0.8 0.9]);      % adjust so the label sits below the plots
 
 %% pvalues
 
